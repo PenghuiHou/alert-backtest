@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'"
+  />
+  <title>AlertLab · Offline lab</title>
+  <style>
+    :root {
+      --ink: #17282d;
+      --dim: #526268;
+      --accent: #a33d11;
+      --pale: color-mix(in srgb, var(--accent) 7%, white);
+      --line: #dce2e3;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6f7;
+      color: var(--ink);
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 28px 24px;
+    }
+    header,
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 20px;
+    }
+    b {
+      font-size: 19px;
+      letter-spacing: -0.7px;
+    }
+    b:before {
+      content: "";
+      display: inline-block;
+      background: var(--accent);
+      width: 16px;
+      height: 16px;
+      border-radius: 4px 4px 4px 0;
+      margin-right: 10px;
+    }
+    small,
+    dt {
+      font:
+        600 12px/1.45 ui-monospace,
+        monospace;
+      letter-spacing: 0.04em;
+      color: var(--dim);
+    }
+    h1 {
+      font-size: clamp(28px, 4.1vw, 45px);
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+      margin: 32px 0 12px;
+    }
+    p {
+      color: var(--dim);
+      max-width: 82ch;
+      margin: 8px 0 18px;
+    }
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+      letter-spacing: -0.03em;
+    }
+    button,
+    select,
+    input {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 7px 12px;
+      background: white;
+      color: var(--ink);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 550;
+      font-size: 14px;
+    }
+    button:hover {
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: var(--accent);
+      color: white;
+    }
+    details,
+    section,
+    dl {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      padding: 20px;
+      margin: 14px 0;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      font:
+        13px/1.5 ui-monospace,
+        monospace;
+      border: 1px solid #c2ccce;
+      border-radius: 8px;
+      margin: 8px 0;
+      padding: 12px;
+      resize: vertical;
+    }
+    details p {
+      font-size: 14px;
+    }
+    nav label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="range"] {
+      accent-color: var(--accent);
+      padding: 0;
+      max-width: 170px;
+    }
+    input[type="number"] {
+      width: 92px;
+    }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 16px;
+    }
+    dd {
+      font-size: 26px;
+      letter-spacing: -0.045em;
+      font-weight: 600;
+      margin: 3px 0 0;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    dt {
+      text-transform: uppercase;
+    }
+    aside {
+      background: var(--pale);
+      color: var(--accent);
+      padding: 15px 18px;
+      border-left: 3px solid var(--accent);
+      font-weight: 520;
+      margin: 15px 0;
+      overflow-wrap: anywhere;
+    }
+    article {
+      overflow: auto;
+      max-height: 500px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    td,
+    th {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      min-width: 85px;
+      overflow-wrap: anywhere;
+    }
+    th {
+      background: var(--pale);
+      position: sticky;
+      top: 0;
+    }
+    tr:hover {
+      background: #f5f7f7;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: 28% 1fr 15%;
+      gap: 12px;
+      font:
+        13px/1.4 ui-monospace,
+        monospace;
+      align-items: center;
+      padding: 7px 0;
+      overflow-wrap: anywhere;
+    }
+    .bar div {
+      background: #edf1f3;
+      border-radius: 3px;
+    }
+    .bar i {
+      display: block;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+    .bar i.hot {
+      background: #d15332;
+    }
+    .bar i.alt {
+      background: #9aacc0;
+    }
+    .bar span:last-child {
+      text-align: right;
+    }
+    footer {
+      padding: 14px 0;
+      color: var(--dim);
+      font-size: 13px;
+    }
+    #error {
+      color: #a83214;
+      font-weight: 600;
+    }
+    svg {
+      width: 100%;
+      max-height: 280px;
+    }
+    summary:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #569bd6;
+    }
+    @media (max-width: 600px) {
+      main {
+        padding: 16px;
+      }
+      section,
+      dl,
+      details {
+        padding: 13px;
+      }
+      .bar {
+        font-size: 11px;
+        gap: 6px;
+      }
+      dl {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    @media print {
+      button,
+      details,
+      nav {
+        display: none;
+      }
+      article {
+        max-height: none;
+        overflow: visible;
+      }
+      body {
+        background: white;
+      }
+      * {
+        print-color-adjust: exact;
+      }
+      tr {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>AlertLab</b><small id="mode">OFFLINE LAB / SYNTHETIC DATA</small>
+      <nav>
+        <button id="reset">Reset example</button
+        ><button id="print">Print report</button>
+      </nav>
+    </header>
+    <h1>What would trigger a page?</h1>
+    <p>
+      Vary the threshold, persistence and cooldown. Every row uses the same
+      observations.
+    </p>
+    <details id="editor">
+      <summary>Inspect or replace input</summary>
+      <p>
+        Paste numeric values separated by commas or spaces. Strict lower
+        threshold, sample order preserved. Use the CLI for CSV and labeled
+        incidents.
+      </p>
+      <textarea
+        id="input"
+        aria-label="Data"
+        spellcheck="false"
+        autocomplete="off"
+      ></textarea>
+      <nav>
+        <input type="file" id="pick" aria-label="Read local text" /><button
+          id="apply"
+          class="primary"
+        >
+          Analyze input
+        </button>
+      </nav>
+    </details>
+    <nav id="controls">
+      <label>Below <input type="number" id="limit" value="80" /></label
+      ><label
+        >Streak
+        <input type="range" id="streak" min="1" max="6" value="1" /><output
+          id="level"
+        ></output></label
+      ><label
+        >Cooldown
+        <input type="range" min="0" id="cool" max="12" value="0" /><output
+          id="muted"
+        ></output
+      ></label>
+    </nav>
+    <p id="error" role="alert"></p>
+    <div id="output" aria-live="polite"></div>
+    <footer>
+      No network requests · No saved history · Only load redacted data. Review
+      the report before sharing.
+    </footer>
+  </main>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id);
+    const e = (v) =>
+      String(v ?? "—").replace(
+        /[&<>"']/g,
+        (x) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[x],
+      );
+    const check = (ok, why) => {
+      if (!ok) throw Error(why);
+    };
+    function cards(values) {
+      return (
+        "<dl>" +
+        Object.entries(values)
+          .map(
+            ([k, v]) => "<div><dt>" + e(k) + "</dt><dd>" + e(v) + "</dd></div>",
+          )
+          .join("") +
+        "</dl>"
+      );
+    }
+    function section(name, body) {
+      return "<section><h2>" + e(name) + "</h2>" + body + "</section>";
+    }
+    function table(headers, rows) {
+      return (
+        "<article><table><thead><tr>" +
+        headers.map((h) => "<th>" + e(h) + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (r) =>
+              "<tr>" + r.map((c) => "<td>" + e(c) + "</td>").join("") + "</tr>",
+          )
+          .join("") +
+        "</tbody></table></article>"
+      );
+    }
+    function bar(label, start, length, value, cls = "") {
+      return (
+        '<div class="bar"><span>' +
+        e(label) +
+        '</span><div><i class="' +
+        cls +
+        '" style="margin-left:' +
+        start +
+        "%;width:" +
+        length +
+        '%"></i></div><span>' +
+        e(value) +
+        "</span></div>"
+      );
+    }
+    function note(s) {
+      return "<aside>" + e(s) + "</aside>";
+    }
+    const seed =
+      "100, 103, 96, 110, 102, 76, 95, 98, 67, 61, 71, 92, 89, 79, 97, 75, 98, 103";
+    function analyze(s) {
+      const values = s
+        .trim()
+        .split(/[,\s]+/)
+        .map(Number);
+      check(
+        values.length > 1 &&
+          values.length <= 1000 &&
+          values.every(Number.isFinite) &&
+          !/(^|,)\s*(,|$)/.test(s.trim()),
+        "Paste 2–1,000 numeric observations with no gaps.",
+      );
+      const limit = Number($("limit").value),
+        n = Number($("streak").value),
+        cool = Number($("cool").value);
+      check(
+        $("limit").value !== "" && Number.isFinite(limit),
+        "Enter a numeric threshold.",
+      );
+      $("level").textContent = n;
+      $("muted").textContent = cool;
+      const hits = [],
+        pages = [],
+        streaks = [];
+      let count = 0;
+      for (const [i, x] of values.entries()) {
+        count = x < limit ? count + 1 : 0;
+        streaks.push(count);
+        if (count >= n) hits.push(i);
+        if (
+          count === n &&
+          (!pages.length || i - pages[pages.length - 1] > cool)
+        )
+          pages.push(i);
+      }
+      const max = Math.max(...values, limit),
+        min = Math.min(...values, limit),
+        y = (v) => 200 - ((v - min) * 170) / (max - min || 1),
+        x = (i) => 16 + (i * 768) / (values.length - 1);
+      let svg =
+        '<svg role="img" aria-label="Time series with threshold and notification points" viewBox="0 0 800 222"><path stroke="#82929b" stroke-dasharray="6 5" d="M8 ' +
+        y(limit) +
+        'H792"/><polyline fill="none" stroke="var(--accent)" stroke-width="3" points="' +
+        values.map((v, i) => x(i) + "," + y(v)).join(" ") +
+        '"/>';
+      svg +=
+        values
+          .map(
+            (v, i) =>
+              '<circle cx="' +
+              x(i) +
+              '" cy="' +
+              y(v) +
+              '" r="' +
+              (pages.includes(i) ? 7 : 3) +
+              '" fill="' +
+              (pages.includes(i) ? "#132d36" : "var(--accent)") +
+              '"><title>Point ' +
+              (i + 1) +
+              " · " +
+              v +
+              "</title></circle>",
+          )
+          .join("") + "</svg>";
+      return (
+        cards({
+          Samples: values.length,
+          "Below threshold": values.filter((v) => v < limit).length,
+          "Active points": hits.length,
+          Notifications: pages.length,
+        }) +
+        section("Replay · dark dots mark notifications", svg) +
+        note(
+          "One notification at the start of each active streak. A silenced notification is not queued. Without incident labels, fewer pages cannot establish better accuracy.",
+        ) +
+        section(
+          "Decision log",
+          table(
+            ["Point", "Value", "Streak", "Decision"],
+            values.map((v, i) => [
+              i + 1,
+              v,
+              streaks[i],
+              pages.includes(i)
+                ? "Notify"
+                : streaks[i] === n
+                  ? "Suppressed"
+                  : hits.includes(i)
+                    ? "Active"
+                    : streaks[i]
+                      ? "Pending"
+                      : "Clear",
+            ]),
+          ),
+        )
+      );
+    }
+
+    let source = seed;
+    function render() {
+      try {
+        check(source.length <= 2000000, "Use a text export under 2 MB.");
+        $("output").innerHTML = analyze(source);
+        $("error").textContent = "";
+        $("mode").textContent =
+          source === seed
+            ? "OFFLINE LAB / SYNTHETIC DATA"
+            : "OFFLINE LAB / LOCAL INPUT";
+        $("print").disabled = false;
+        return true;
+      } catch (err) {
+        $("error").textContent = err.message;
+        $("output").textContent = "";
+        $("print").disabled = true;
+        return false;
+      }
+    }
+    $("reset").onclick = () => {
+      source = seed;
+      $("input").value = seed;
+      $("controls").innerHTML = original;
+      render();
+    };
+    const original = $("controls").innerHTML;
+    $("controls").oninput = () => render();
+    $("apply").onclick = () => {
+      source = $("input").value;
+      if (render()) $("editor").open = false;
+    };
+    $("pick").onchange = async (ev) => {
+      const f = ev.target.files[0];
+      if (f) {
+        if (f.size > 2000000) {
+          $("error").textContent = "File exceeds 2 MB.";
+          return;
+        }
+        $("input").value = await f.text();
+      }
+    };
+    $("print").onclick = () => window.print();
+    $("reset").click();
+  </script>
+</html>

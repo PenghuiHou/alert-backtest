@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 304" role="img"><title>Requiring two consecutive readings below 80 removes two false pages. It also misses a short incident and delays the other by an hour. A second fixture replays late measurements at two deadlines.</title>
+<rect width="1080" height="304" rx="22" fill="#101c2b"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="white">
+<text x="42" y="63" letter-spacing="2" font-weight="bold" font-size="15" fill="#abbed0">AGENT SKILL   /   CASE 01</text>
+<text x="40" y="121" font-size="49" font-weight="bold" letter-spacing="-2">AlertLab</text>
+<text x="42" y="154" font-size="17" fill="#bbe0dc">Synthetic example</text>
+<path d="M42 190H1038" stroke="#38495a"/>
+<text x="450" y="76" font-size="18" fill="#b5c3d1">1 reading</text><rect x="555" y="64" width="375" height="14" fill="#293747" rx="4"/><rect x="555.00" y="64" width="375.00" height="14" fill="#ffab76" rx="4"/><text x="1033" y="77" font-size="18" text-anchor="end">4 pages</text><text x="450" y="119" font-size="18" fill="#b5c3d1">2 readings</text><rect x="555" y="107" width="375" height="14" fill="#293747" rx="4"/><rect x="555.00" y="107" width="93.75" height="14" fill="#ffab76" rx="4"/><text x="1033" y="120" font-size="18" text-anchor="end">1 page</text><text x="42" y="239" font-size="29" font-weight="bold">4 → 1</text><text x="42" y="270" font-size="17" fill="#a7b8c9">Notifications</text><text x="382" y="239" font-size="29" font-weight="bold">1 missed</text><text x="382" y="270" font-size="17" fill="#a7b8c9">Out of 2 events</text><text x="722" y="239" font-size="29" font-weight="bold">+60 min</text><text x="722" y="270" font-size="17" fill="#a7b8c9">Delay on caught event</text></g></svg>

@@ -1,0 +1,5 @@
+interface:
+  display_name: "AlertLab"
+  short_description: "Backtest metric alerts against incident labels"
+  brand_color: "#a33d11"
+  default_prompt: "Use $alertlab to compare notification volume with missed incidents and delay."
