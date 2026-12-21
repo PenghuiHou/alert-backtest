@@ -1,18 +1,14 @@
-# Manual installation
+# Installation · 安装
 
-[Download the archive](https://github.com/penghuihou8-afk/alertlab/archive/refs/heads/main.zip) and extract it. Copy the directory containing `SKILL.md` into your project, keeping its scripts and references together.
+Copy the entire `alert-backtest` folder into your project. If you downloaded a source archive, rename the extracted folder to `alert-backtest`. Keep the scripts, assets and references alongside SKILL.md.
 
-| Client | Path from project root |
-| --- | --- |
-| Codex | `.agents/skills/alertlab/SKILL.md` |
-| Claude Code | `.claude/skills/alertlab/SKILL.md` |
+| Client | Project path | Invocation |
+| --- | --- | --- |
+| Codex | `.agents/skills/alert-backtest/SKILL.md` | `$alert-backtest` |
+| Claude Code | `.claude/skills/alert-backtest/SKILL.md` | `/alert-backtest` |
 
-Start a new session in the project. Try `$alertlab` in Codex or `/alertlab` in Claude Code with the example from the [README](../README.md). For a CLI install, see [Skills CLI](https://github.com/vercel-labs/skills).
-
-Save any local edits before replacing the folder to update. To uninstall a manual copy, move its folder out of the skills directory.
+Start a fresh session and attach [metric.csv](../examples/metric.csv). Try the [example request](../README.md#ask-your-agent). To inspect discovery with Skills CLI from the parent directory, run `npx skills add ./alert-backtest --list`. Local replay requires Python 3.9+ with the standard library. Use a modern browser for the interactive report.
 
 ## 手动安装
 
-[下载并解压](https://github.com/penghuihou8-afk/alertlab/archive/refs/heads/main.zip)，将含有 `SKILL.md` 的文件夹改名为 `alertlab`，连同脚本和参考资料一起放到上表对应的项目目录。重新打开会话，在 Codex 中输入 `$alertlab`，或在 Claude Code 中输入 `/alertlab`，接上[中文示例](../README.zh-CN.md)中的问题。
-
-更新前请备份本地修改。要卸载手动安装的版本，将该文件夹移出技能目录即可。
+解压后将含有 `SKILL.md` 的目录命名为 `alert-backtest`，将整个文件夹复制到上表对应的项目目录。保留脚本、报告模板和参考资料。打开新会话，附上 [metric.csv](../examples/metric.csv)，使用[中文示例](../README.zh-CN.md)试跑。更新前备份旧目录，避免同时加载两个版本。

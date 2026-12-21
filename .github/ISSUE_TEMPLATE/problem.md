@@ -1,6 +1,6 @@
 ---
 name: Reproducible issue
-about: Report an incorrect AlertLab decision or calculation
+about: Report an incorrect Alert Backtest decision or calculation
 ---
 
 ### Environment

@@ -1,5 +1,5 @@
 interface:
-  display_name: "AlertLab"
-  short_description: "Backtest metric alerts against incident labels"
-  brand_color: "#a33d11"
-  default_prompt: "Use $alertlab to compare notification volume with missed incidents and delay."
+  display_name: "Alert Backtest"
+  short_description: "Replay metric alerts and audit late or missed pages"
+  brand_color: "#007963"
+  default_prompt: "Use $alert-backtest to compare my alert rules, check the timing and page budget, and return the offline report."

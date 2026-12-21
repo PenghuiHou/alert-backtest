@@ -1,47 +1,77 @@
-# AlertLab
+# Alert Backtest
 
-[English](README.md) · [技能说明](SKILL.md) · [示例文件](examples/)
+[English](README.md) · [示例报告](examples/report.html) · [回测口径](references/playbook.md) · [SKILL.md](SKILL.md)
 
-AlertLab 用历史数据试跑告警规则。改动阈值或连续次数，就能看到哪些通知会消失、哪些异常会晚报或漏报。
+**把「低于阈值就通知」改成「连续两次低于阈值才通知」，会漏掉什么？**
 
-[示例数据](examples/metric.csv)每小时采样一次。把“低于 80 就通知”改成“连续两次低于 80 才通知”后，通知从 4 次降到了 1 次。
+Alert Backtest 是一个告警策略回测 Skill。给 Agent 一份指标 CSV、现有规则和响应要求，它会用同一段历史数据比较候选策略，逐次列出哪些通知被省掉、哪些事件报晚了、哪些事件没有报。
 
-![08 点的异常推迟到 09 点才通知，15 点的异常没有触发第二条规则。](docs/preview.zh-CN.svg)
+[![纽约出租车客流回测。基线发出 125 次通知，覆盖 5 个宽窗口，但没有一次落在标注时刻前后 1 小时内。](docs/report.zh-CN.jpg)](examples/report.html)
 
-| 规则 | 通知 | 误报 | 08:00 至 10:00 的异常 | 15:00 的异常 |
-| --- | ---: | ---: | --- | --- |
-| 低于 80 | 4 次 | 2 次 | 08:00 通知 | 15:00 通知 |
-| 连续两次低于 80 | 1 次 | 0 次 | 09:00 通知 | 漏报 |
+下载 [report.html](examples/report.html) 后用浏览器打开。在 GitHub 文件页点 **Download raw file**。报告可切换中英文，所有图表和明细都在一个文件里。
 
-少掉的三次通知里，05:00 和 13:00 是误报。15:00 那次确实出了问题，但到下一次采样时指标已经恢复了。
+## 少发 19 次通知，效果如何？
 
-## 调整规则
+我们用 [NAB 的纽约出租车客流序列](https://github.com/numenta/NAB/blob/ea702d75cc2258d9d7dd35ca8e5e2539d71f3140/data/realKnownCause/nyc_taxi.csv) 做了一次试验。每半小时一个点，取前 28 天的第 5 百分位数作为低值阈值，在余下 8,976 个点上回放。
 
-[下载示例](https://github.com/penghuihou8-afk/alertlab/archive/refs/heads/main.zip)，解压后打开 `lab.html`。保留 **Below = 80** 和 **Cooldown = 0**，把 **Streak** 从 1 拖到 2。页面只模拟通知，不会连接告警系统。
+| 策略 | 通知数 | 窗口外通知 | 窗口内有通知 | 标注前后 1 小时内有通知 |
+| --- | ---: | ---: | ---: | ---: |
+| R01 · 低于 2,780.35 | 125 | 111 | 5/5 | 0/5 |
+| R03 · 连续两次低于 2,780.35 | 106 | 94 | 5/5 | 0/5 |
+| R13 · 连续两次偏离周基线至少 50% | 27 | 10 | 5/5 | 1/5 |
 
-## 安装 AlertLab
+三个策略都覆盖了全部五个窗口。但每个窗口跨度约 103 小时。以 1 月 27 日的标注为例，R01 最近的一次通知早了 2.5 小时。**只看窗口覆盖率，会把这次通知也算作命中。**
+
+在「策略筛选」中试着把容差从 60 改为 180 分钟，保持最低覆盖率 80% 和每 30 天最多 20 次通知。再点「事件复核」，看哪些事件改变了结论。调整只影响本页试算。
+
+<details>
+<summary>查看 5 个事件的通知时间分布</summary>
+
+![每行一个窗口。橙点是通知采样时刻，绿色区域是目标时段，右侧为最近通知的偏差。](docs/events.zh-CN.jpg)
+
+</details>
+
+这里的 ±1 小时是示例设定，点标注未必是事故起点。16 组候选均未通过初始要求。这是一次探索性回放，未使用 NAB 官方评分函数，也未留出独立验证期。[数据版本、计算步骤与复现命令](examples/README.md)
+
+## 需要提供什么？
+
+一份 CSV 对应一条指标，按时间升序排列。附上现行规则、采样频率、能接受的响应时间和通知预算。
+
+| 字段 | 用途 |
+| --- | --- |
+| `timestamp`、`value` | 必填。ISO 时间和指标值。空值打断连续触发。 |
+| `is_anomaly` | 用 0、1 标记正常和异常。连续的 1 组成一个事件。缺少完整标注时只比较通知负担，不做准确率判断或推荐。 |
+| `anchor` | 可选。每个事件恰有一行填 1，按参考时刻前后容差判定。省略时从事件开始计算首报时限。 |
+| `arrived_at` | 可选。记录数值到达时间，配合等待时长重建当时可见的数据。 |
+
+## 会拿到什么？
+
+| 文件 | 用法 |
+| --- | --- |
+| [report.html](examples/report.html) | 看趋势、选策略、复核每次事件、修改约束、导出当前结果 |
+| `policies.csv` | 每组策略的通知量、覆盖数、延迟、淘汰原因及验证结果 |
+| `events.csv` | 每个窗口的首报、关联采样、时间偏差与是否达标 |
+| `notifications.csv` | 每次通知、冷却抑制和合并的时间明细 |
+| `backtest.json` | 回测参数、指标画像、逐点标记、数据限制和独立验证结果 |
+
+## 让 Agent 回测自己的规则
+
+按[安装说明](docs/install.md)放入 Skill，附上脱敏后的 CSV，在 Codex 中输入
+
+> $alert-backtest 比较低于 80 就通知和连续两次低于 80 才通知。我们需要在事件开始后 30 分钟内收到通知，不能漏报。请列出会消失的通知，给出保留或调整规则的建议和 HTML 报告。
+
+支持固定阈值、环比、同比、滚动均值、标准差、MAD、IQR 和同星期同一时段的历史基线。可以组合连续次数、冷却和合并，也可以从训练数据生成候选。[完整规则和参数](references/playbook.md)
+
+## 在本地验证一条建议
+
+在项目根目录使用 Python 3.9+ 运行。输出目录须为新路径。
 
 ```sh
-npx skills add penghuihou8-afk/alertlab
+python3 scripts/analyze.py examples/metric.csv \
+  --rules below:80:1,below:80:2 --deadline 60 --min-coverage 1 \
+  --holdout 2026-01-01T12:00:00Z --lang zh --out local/demo
 ```
 
-在 Codex 里附上 CSV，说明值班团队最多能等多久。
+打开 `local/demo/report.html`，点「策略筛选」。这份[教学数据](examples/metric.csv)按小时采样。中午前，连续两次规则把通知从 2 次减到 1 次，刚好满足 60 分钟的要求。冻结规则后，下午 15 点的异常只持续一个采样点，验证期唯一的事件被漏掉了。**这次应保留原规则。**
 
-> $alertlab 用 metric.csv 比较低于 80 就通知和连续两次低于 80 才通知。每次异常都要在 30 分钟内通知，哪条规则符合要求？
-
-## 回放 CSV
-
-在仓库根目录用 Python 3.9+ 运行。每个文件放一条指标序列，按时间升序排列。`timestamp` 和 `value` 必填，补上完整的 `is_anomaly` 标注（0 或 1）才能统计误报和漏报。
-
-```sh
-python3 scripts/analyze.py examples/metric.csv --rules below:80:1,below:80:2 --html replay.html
-```
-
-连续次数按采样点计算。要测试延迟到达的数据，用 [late.csv](examples/late.csv) 分别回放当时和 15 分钟后可见的数值。
-
-```sh
-python3 scripts/analyze.py examples/late.csv --as-of 0 --rules below:80:1
-python3 scripts/analyze.py examples/late.csv --as-of 15 --rules below:80:1
-```
-
-[手动安装](docs/install.md#手动安装) · [分析方法](references/playbook.md) · [测试用例](docs/evaluation.md) · [贡献指南](CONTRIBUTING.md)
+回测只读取指定的本地文件，不连接告警服务。报告含时间戳、趋势和通知时的数值，分享前请检查敏感信息。
